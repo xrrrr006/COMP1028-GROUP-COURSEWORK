@@ -29,12 +29,13 @@ int main(void)
     int result_count = 0;
     int capacity = sizeof(results) / sizeof(results[0]);
 
-    char query[256];
+    char query[200000];
 
     printf("Enter query: ");
     if (fgets(query, sizeof(query), stdin) == NULL) {
         return 1;
     }
+    
     for (int i = 0; query[i] != '\0'; i++) {
         query[i] = (char)tolower((unsigned char)query[i]);
     }
