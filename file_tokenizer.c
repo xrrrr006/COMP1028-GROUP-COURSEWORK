@@ -1,0 +1,118 @@
+#include "file_tokenizer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+void add_term_to_index(const char *token, int doc_id);
+
+
+char* normalize_token(const char *raw_token)
+{
+    if (raw_token == NULL) {
+        return NULL;
+    }
+
+    char *result = (char*)malloc(MAX_TOKEN_LEN * sizeof(char));
+    if (result == NULL) {
+        return NULL;
+    }
+
+    int i = 0;
+
+    while (*raw_token != '\0') {
+        
+        if (isalpha(*raw_token)) {
+            result[i] = tolower(*raw_token);
+            i++;
+        }
+        raw_token++;
+    }
+
+    result[i] = '\0'; 
+
+    if (i == 0) {
+        free(result);
+        return NULL;
+    }
+
+    return result;
+}
+
+
+int process_single_document(const char *filepath, int doc_id, DocumentMeta *meta)
+{
+    FILE *fp = fopen(filepath, "r");
+    if (fp == NULL) {
+        printf("[WARNING] Cannot open file: %s, skipped.\n", filepath);
+        return 0;
+    }
+
+    meta->doc_id = doc_id;
+    meta->filename = (char*)malloc(strlen(filepath) + 1);
+    strcpy(meta->filename, filepath);
+    meta->total_terms = 0;
+
+    char buffer[DOC_BUFFER_SIZE];
+    const char *delims = " \n\t"; 
+
+    while (fgets(buffer, DOC_BUFFER_SIZE, fp) != NULL) {
+
+        char *raw = strtok(buffer, delims);
+
+        while (raw != NULL) {
+            char *norm = normalize_token(raw);
+
+            if (norm != NULL) {
+                meta->total_terms++;
+                add_term_to_index(norm, doc_id);
+                free(norm); 
+            }
+            raw = strtok(NULL, delims);
+        }
+    }
+
+    fclose(fp);
+
+    if (meta->total_terms == 0) {
+        printf("[WARNING] Document %d (%s) has no valid terms.\n", doc_id, filepath);
+    }
+
+    return 1;
+}
+
+
+int load_document_collection(const char *filelist_path, int *out_total_terms)
+{
+    FILE *fp_list = fopen(filelist_path, "r");
+    if (fp_list == NULL) {
+        printf("[ERROR] Cannot open file list: %s\n", filelist_path);
+        *out_total_terms = 0;
+        return 0;
+    }
+
+    char path[256];
+    int doc_id = 0; 
+    int total = 0;    
+
+    while (fgets(path, sizeof(path), fp_list) != NULL) {
+        int len = strlen(path);
+        if (len > 0 && path[len-1] == '\n') {
+            path[len-1] = '\0';
+        }
+
+        DocumentMeta meta;
+        int ok = process_single_document(path, doc_id, &meta);
+
+        if (ok == 1) {
+            total += meta.total_terms;
+            doc_id++;
+            free(meta.filename); 
+        }
+    }
+
+    fclose(fp_list);
+    *out_total_terms = total;
+    return doc_id;
+}
+
