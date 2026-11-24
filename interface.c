@@ -38,7 +38,7 @@ int main()
             printf("You've entered invalid choice, please try again.\n");
 
             int c;
-            while ((c = getchar()) != 'n' && c != EOF) {
+            while ((c = getchar()) != '\n' && c != EOF) {
             }
             if (c == EOF) {
               break;
