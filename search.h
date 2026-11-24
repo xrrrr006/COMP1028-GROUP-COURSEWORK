@@ -17,6 +17,13 @@ void sortvalue(searchresult results[], int count);
 
 int add_postings(searchresult results[], int *result_count, int capacity, const Posting postings[], int posting_count);
 
+struct invertedindex;
+
+int search_documents(const struct invertedindex *index,
+                     char query[],
+                     searchresult results[],
+                     int capacity);
+
 #endif
 
 

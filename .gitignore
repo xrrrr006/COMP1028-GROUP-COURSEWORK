@@ -66,3 +66,11 @@ dkms.conf
 
 /test_tokenizer
 /test_bc
+
+/search_system
+/test_index
+/test_bc
+/test_tokenizer
+/interface_test
+
+/report.txt
