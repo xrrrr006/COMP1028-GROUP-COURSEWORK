@@ -53,3 +53,11 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Compiled test executables
+/querytest
+/rankingtest
+/matchingtest
+
+# macOS
+.DS_Store
