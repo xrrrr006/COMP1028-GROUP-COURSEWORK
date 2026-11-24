@@ -74,3 +74,5 @@ dkms.conf
 /interface_test
 
 /report.txt
+
+/datasets/
