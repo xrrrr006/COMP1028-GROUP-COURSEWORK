@@ -36,7 +36,13 @@ int main()
         printf("Enter your choice: ");
         if (scanf("%d", &choice) != 1) {
             printf("You've entered invalid choice, please try again.\n");
-            while (getchar() != '\n'); 
+
+            int c;
+            while ((c = getchar()) != 'n' && c != EOF) {
+            }
+            if (c == EOF) {
+              break;
+            }
             continue; 
         }
 
@@ -117,9 +123,13 @@ int main()
                       i + 1,
                       results[i].doc_number,
                       results[i].score);
+                
+               const char *filename = get_document_path(results[i].doc_number);
+               if (filename != NULL) {
+                   printf("File: %s\n", filename);
             }
-
-            break;
+          }
+          break;
         }
             
 
@@ -145,7 +155,7 @@ int main()
 
           case -1:
             break;
-            
+
           default:
             printf("You've entered invalid choice, please try again.\n");
         }

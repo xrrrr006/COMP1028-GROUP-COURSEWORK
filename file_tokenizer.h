@@ -19,4 +19,5 @@ int process_single_document(const char *filepath, int doc_id,
 int load_document_collection(const char *filelist_path,
                              int *out_total_terms, struct invertedindex *index);
 
+const char *get_document_path(int doc_id);
 #endif

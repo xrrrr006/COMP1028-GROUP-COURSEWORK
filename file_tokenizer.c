@@ -5,6 +5,22 @@
 #include <ctype.h>
 
 void add_term_to_index(const char *token, int doc_id);
+static char document_paths[ir_max_document + 1][256];
+
+const char *get_document_path(int doc_id)
+{
+    if (doc_id < 1 || doc_id > ir_max_document) {
+        return NULL;
+    }
+
+    if (document_paths[doc_id][0] == '\0') {
+        return NULL;
+    }
+
+    return document_paths[doc_id];
+}
+
+void add_term_to_index(const char *token, int doc_id);
 
 
 char* normalize_token(const char *raw_token)
@@ -111,6 +127,7 @@ int load_document_collection(
     struct invertedindex *index
 )
 {
+    memset(document_paths, 0, sizeof(document_paths));
     FILE *fp_list = fopen(filelist_path, "r");
     if (fp_list == NULL) {
         printf("[ERROR] Cannot open file list: %s\n", filelist_path);
@@ -133,8 +150,11 @@ int load_document_collection(
 
         if (ok == 1) {
             total += meta.total_terms;
+            if (doc_id <= ir_max_document) {
+                strcpy(document_paths[doc_id], path);
+            }
             doc_id++;
-            free(meta.filename); 
+            free(meta.filename);
         }
     }
 
