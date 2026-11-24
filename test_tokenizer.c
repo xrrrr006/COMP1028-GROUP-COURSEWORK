@@ -1,22 +1,37 @@
+
 #include <stdio.h>
 #include "file_tokenizer.h"
 
-void add_term_to_index(const char *token, int doc_id)
-{
-    printf("[DEBUG] doc_id=%d token=|%s|\n", doc_id, token);
-}
-
-
 int main(void)
 {
+    struct invertedindex index;
+    index_init(&index);
+
     int total_words = 0;
 
-    printf("===== Loading document collection =====\n");
-    int doc_count = load_document_collection("filelist.txt", &total_words);
+    int doc_count = load_document_collection(
+        "filelist.txt", &total_words, &index
+    );
 
-    printf("\n===== Collection statistics =====\n");
-    printf("Documents loaded: %d\n", doc_count);
-    printf("Total valid terms: %d\n", total_words);
+    printf("Documents: %d\n", doc_count);
+    printf("Total words: %d\n", total_words);
+    printf("Unique terms: %d\n", index.term_count);
+    printf("Total postings: %d\n", index.posting_count);
+
+    const struct posting *post =
+        index_lookup_postings(&index, "solar");
+
+    printf("\nSearch for solar:\n");
+
+    while (post != NULL) {
+        printf("Doc %d, Frequency %d\n",
+               post->document_id,
+               post->term_frequency);
+
+        post = post->next;
+    }
+
+    index_destroy(&index);
 
     return 0;
 }

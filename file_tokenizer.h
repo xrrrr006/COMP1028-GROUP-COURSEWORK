@@ -1,7 +1,8 @@
 #ifndef FILE_TOKENIZER_H
 #define FILE_TOKENIZER_H
+#include "inverted_index.h"
 
-#define MAX_TOKEN_LEN 256
+#define MAX_TOKEN_LEN ir_word_size
 #define DOC_BUFFER_SIZE 4096
 
 typedef struct {
@@ -12,8 +13,10 @@ typedef struct {
 
 char* normalize_token(const char *raw_token);
 
-int process_single_document(const char *filepath, int doc_id, DocumentMeta *meta);
+int process_single_document(const char *filepath, int doc_id,
+                            DocumentMeta *meta, struct invertedindex *index);
 
-int load_document_collection(const char *filelist_path, int *out_total_terms);
+int load_document_collection(const char *filelist_path,
+                             int *out_total_terms, struct invertedindex *index);
 
 #endif

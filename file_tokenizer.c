@@ -22,8 +22,15 @@ char* normalize_token(const char *raw_token)
 
     while (*raw_token != '\0') {
         
-        if (isalpha(*raw_token)) {
-            result[i] = tolower(*raw_token);
+        unsigned char ch = (unsigned char)*raw_token;
+
+        if (isalpha(ch)) {
+            if (i >= MAX_TOKEN_LEN - 1) {
+                free(result);
+                return NULL;
+            }
+
+            result[i] = (char)tolower(ch);
             i++;
         }
         raw_token++;
@@ -40,7 +47,12 @@ char* normalize_token(const char *raw_token)
 }
 
 
-int process_single_document(const char *filepath, int doc_id, DocumentMeta *meta)
+int process_single_document(
+    const char *filepath,
+    int doc_id,
+    DocumentMeta *meta,
+    struct invertedindex *index
+)
 {
     FILE *fp = fopen(filepath, "r");
     if (fp == NULL) {
@@ -60,17 +72,28 @@ int process_single_document(const char *filepath, int doc_id, DocumentMeta *meta
 
         char *raw = strtok(buffer, delims);
 
-        while (raw != NULL) {
-            char *norm = normalize_token(raw);
+        
+while (raw != NULL) {
+    char *norm = normalize_token(raw);
 
-            if (norm != NULL) {
-                meta->total_terms++;
-                add_term_to_index(norm, doc_id);
-                free(norm); 
-            }
-            raw = strtok(NULL, delims);
+    if (norm != NULL) {
+        meta->total_terms++;
+
+        if (!index_add_token(index, norm, doc_id)) {
+            fprintf(stderr, "Failed to insert token into index.\n");
+            free(norm);
+            free(meta->filename);
+            fclose(fp);
+            return 0;
         }
+
+        free(norm);
     }
+
+    raw = strtok(NULL, delims);
+}
+}
+
 
     fclose(fp);
 
@@ -82,7 +105,11 @@ int process_single_document(const char *filepath, int doc_id, DocumentMeta *meta
 }
 
 
-int load_document_collection(const char *filelist_path, int *out_total_terms)
+int load_document_collection(
+    const char *filelist_path,
+    int *out_total_terms,
+    struct invertedindex *index
+)
 {
     FILE *fp_list = fopen(filelist_path, "r");
     if (fp_list == NULL) {
@@ -92,7 +119,7 @@ int load_document_collection(const char *filelist_path, int *out_total_terms)
     }
 
     char path[256];
-    int doc_id = 0; 
+    int doc_id = 1; 
     int total = 0;    
 
     while (fgets(path, sizeof(path), fp_list) != NULL) {
@@ -102,7 +129,7 @@ int load_document_collection(const char *filelist_path, int *out_total_terms)
         }
 
         DocumentMeta meta;
-        int ok = process_single_document(path, doc_id, &meta);
+        int ok = process_single_document(path, doc_id, &meta, index);
 
         if (ok == 1) {
             total += meta.total_terms;
@@ -113,6 +140,6 @@ int load_document_collection(const char *filelist_path, int *out_total_terms)
 
     fclose(fp_list);
     *out_total_terms = total;
-    return doc_id;
+    return doc_id - 1;
 }
 
