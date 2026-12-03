@@ -5,7 +5,7 @@ int calculate_score(int frequency1, int frequency2) {
 }
 
 
-
+//explain how to cumulate relevant score
 int add_postings(searchresult results[], int *result_count, int capacity,
                   const Posting postings[], int posting_count)
 {
@@ -23,7 +23,7 @@ int add_postings(searchresult results[], int *result_count, int capacity,
         if (found >= 0) {
             results[found].score += postings[i].frequency;
         }
-        else {
+        else{
             if (*result_count >= capacity) {
                 return 0;
             }

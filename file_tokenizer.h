@@ -4,6 +4,7 @@
 
 #define MAX_TOKEN_LEN ir_word_size
 #define DOC_BUFFER_SIZE 4096
+#define TOKEN_DELIMITERS " \t\r\n!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
 
 typedef struct {
     int doc_id;         
@@ -20,4 +21,5 @@ int load_document_collection(const char *filelist_path,
                              int *out_total_terms, struct invertedindex *index);
 
 const char *get_document_path(int doc_id);
+int get_document_total_terms(int doc_id);
 #endif

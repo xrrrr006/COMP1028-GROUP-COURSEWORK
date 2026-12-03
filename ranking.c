@@ -11,3 +11,5 @@ void sortvalue(searchresult results[], int count) {
         }
     }
 }
+
+// ./search_system

@@ -33,32 +33,41 @@ void show_benchmark(clock_t linear_start, clock_t linear_end, clock_t index_star
 //lecture7和9 字符串和文件处理和clock
 int linear_search(const char *word)
 {
-    FILE *list = fopen("filelist.txt", "r");
-    if (list == NULL) return -1;
+char buffer[DOC_BUFFER_SIZE];
+int matches = 0;
 
-    char path[256];
-    char raw[256];
-    int matches = 0;
+for (int doc_id = 1; doc_id <= ir_max_document; doc_id++) {
 
-    while (fscanf(list, "%255s", path) == 1) {
-        FILE *fp = fopen(path, "r");
-        if (fp == NULL) {
-            fclose(list);
-            return -1;
-        }
+    const char *path = get_document_path(doc_id);
+
+    if (path == NULL) {
+        break;
+    }
+
+    FILE *fp = fopen(path, "r");
+
+    if (fp == NULL) {
+        return -1;
+    }
 
         int found = 0;
 
-        while (fscanf(fp, "%255s", raw) == 1) {
-            char *token = normalize_token(raw);
+        while (fgets(buffer, sizeof(buffer), fp) != NULL && !found) {
+            char *raw = strtok(buffer, TOKEN_DELIMITERS);
 
-            if (token != NULL) {
-                if (strcmp(token, word) == 0) {
-                    found = 1;
+            while (raw != NULL) {
+                char *token = normalize_token(raw);
+
+                if (token != NULL) {
+                    if (strcmp(token, word) == 0) {
+                        found = 1;
+                        free(token);
+                        break;
+                    }
                     free(token);
-                    break;
                 }
-                free(token);
+
+                raw = strtok(NULL, TOKEN_DELIMITERS);
             }
         }
 
@@ -66,7 +75,6 @@ int linear_search(const char *word)
         fclose(fp);
     }
 
-    fclose(list);
     return matches;
 }
 
@@ -74,14 +82,51 @@ void run_benchmark(const struct invertedindex *index)
 {
     int linear_count = 0;
     int index_count = 0;
+    char input[DOC_BUFFER_SIZE];
+    char *word = NULL;
+
+    printf("Enter benchmark keyword: ");
+
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+
+    if (fgets(input, sizeof(input), stdin) == NULL) {
+        printf("Benchmark keyword input failed.\n");
+        return;
+    }
+
+    char *raw = strtok(input, TOKEN_DELIMITERS);
+
+    while (raw != NULL) {
+        char *normalized = normalize_token(raw);
+
+        if (normalized != NULL) {
+            if (word != NULL) {
+                free(normalized);
+                free(word);
+                printf("Please enter one benchmark keyword only.\n");
+                return;
+            }
+            word = normalized;
+        }
+
+        raw = strtok(NULL, TOKEN_DELIMITERS);
+    }
+
+    if (word == NULL) {
+        printf("Please enter a valid benchmark keyword.\n");
+        return;
+    }
 
     clock_t linear_start = clock();
 
     for (int i = 0; i < 100; i++) {
-        linear_count = linear_search("solar");
+        linear_count = linear_search(word);
 
         if (linear_count < 0) {
             printf("Linear search failed.\n");
+            free(word);
             return;
         }
     }
@@ -91,7 +136,7 @@ void run_benchmark(const struct invertedindex *index)
 
     for (int i = 0; i < 100; i++) {
         const struct posting *post =
-            index_lookup_postings(index, "solar");
+            index_lookup_postings(index, word);
 
         index_count = 0;
 
@@ -105,10 +150,13 @@ void run_benchmark(const struct invertedindex *index)
 
     if (linear_count != index_count) {
         printf("Benchmark results do not match.\n");
+        free(word);
         return;
     }
 
+    printf("Keyword: %s\n", word);
     printf("Matching documents: %d\n", index_count);
     show_benchmark(linear_start, linear_end,
                    index_start, index_end);
+    free(word);
 }

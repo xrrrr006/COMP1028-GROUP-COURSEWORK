@@ -17,10 +17,12 @@ int search_documents(const struct invertedindex *index,
     int seen_count = 0;
     char seen[ir_max_queries][ir_word_size] = {{0}};
 
-    char *raw = strtok(query, " \t\r\n");
+    char *raw = strtok(query, TOKEN_DELIMITERS);
+    //1. splits the user's enter into separate words,
 
     while (raw != NULL) {
         char *word = normalize_token(raw);
+        //2. standardizes each word
 
         if (word != NULL) {
             int duplicate = 0;
@@ -31,6 +33,8 @@ int search_documents(const struct invertedindex *index,
                     break;
                 }
             }
+            // The "seen" array checks for repeated keywords, 
+            //preventing repeated terms from being counted twice.
 
             if (!duplicate) {
                 if (seen_count >= ir_max_queries) {
@@ -49,6 +53,8 @@ int search_documents(const struct invertedindex *index,
                         post->document_id,
                         post->term_frequency
                     };
+                    //For each posting, I store the document ID 
+                    //and term frequency in my Posting structure, passing to add_posting
 
                     if (!add_postings(results,
                                       &result_count,
@@ -65,9 +71,11 @@ int search_documents(const struct invertedindex *index,
             free(word);
         }
 
-        raw = strtok(NULL, " \t\r\n");
+        raw = strtok(NULL, TOKEN_DELIMITERS);
     }
 
     sortvalue(results, result_count);
     return result_count;
+    //in the end,  "sortvalue" sorts the matching documents, 
+    //and then returns the number of results.
 }

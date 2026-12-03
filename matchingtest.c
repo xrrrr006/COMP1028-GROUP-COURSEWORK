@@ -12,10 +12,10 @@ int main(void)
     int result_count = 0;
 
     // 第一个关键词：solar
-    add_postings(results, &result_count, solar, 2);
+    add_postings(results, &result_count,3, solar, 2);
 
     // 第二个关键词：energy
-    add_postings(results, &result_count, energy, 2);
+    add_postings(results, &result_count,3, energy, 2);
 
     // 按相关性分数排序
     sortvalue(results, result_count);

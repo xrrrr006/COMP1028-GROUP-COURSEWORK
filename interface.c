@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "file_tokenizer.h"
-#include "file_tokenizer.h"
 #include "search.h"
 
 void show_report(int document_count, int total_words,
@@ -25,12 +24,13 @@ int main()
     do
     {
         printf("Welcome! What do you want to do?\n");
-        printf("1. Load Collection\n");
-        printf("2. Build Index\n");
+        printf("1. Load Collection (builds index)\n");
+        printf("2. Rebuild Index\n");
         printf("3. Show Statistics\n");
         printf("4. Search Documents\n");
         printf("5. Save Report\n");
         printf("6. Run Benchmark\n");
+        printf("7. Show Document Statistics\n");
         printf("-1. Exit\n");
 
         printf("Enter your choice: ");
@@ -53,7 +53,7 @@ int main()
             index_init(&index);
             total_words = 0;
             doc_count = load_document_collection("filelist.txt", &total_words, &index);
-            printf("Documents loaded: %d\n", doc_count);
+            printf("Documents loaded and index built: %d\n", doc_count);
             break;
 
           case 2:
@@ -61,7 +61,7 @@ int main()
             index_init(&index);
             total_words = 0;
             doc_count = load_document_collection("filelist.txt", &total_words, &index);
-            printf("Documents loaded: %d\n", doc_count);
+            printf("Index rebuilt. Documents loaded: %d\n", doc_count);
             break;
 
           case 3:
@@ -152,6 +152,28 @@ int main()
           }
           run_benchmark(&index);
           break;
+
+          case 7: {
+              if (doc_count == 0) {
+                  printf("Please load documents first.\n");
+                  break;
+              }
+
+              int doc_id;
+              printf("Enter Document ID: ");
+
+              if (scanf("%d", &doc_id) != 1 ||
+                  doc_id < 1 || doc_id > doc_count) {
+                  printf("Invalid Document ID.\n");
+                  break;
+              }
+
+              const char *filename = get_document_path(doc_id);
+              printf("Document ID: %d\n", doc_id);
+              printf("File: %s\n", filename == NULL ? "Unknown" : filename);
+              printf("Total words: %d\n", get_document_total_terms(doc_id));
+              break;
+          }
 
           case -1:
             break;

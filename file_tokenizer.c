@@ -5,7 +5,8 @@
 #include <ctype.h>
 
 void add_term_to_index(const char *token, int doc_id);
-static char document_paths[ir_max_document + 1][256];
+static char document_paths[ir_max_document + 1][ir_max_path];
+static int document_total_terms[ir_max_document + 1];
 
 const char *get_document_path(int doc_id)
 {
@@ -18,6 +19,15 @@ const char *get_document_path(int doc_id)
     }
 
     return document_paths[doc_id];
+}
+
+int get_document_total_terms(int doc_id)
+{
+    if (doc_id < 1 || doc_id > ir_max_document) {
+        return -1;
+    }
+
+    return document_total_terms[doc_id];
 }
 
 void add_term_to_index(const char *token, int doc_id);
@@ -78,11 +88,16 @@ int process_single_document(
 
     meta->doc_id = doc_id;
     meta->filename = (char*)malloc(strlen(filepath) + 1);
+    if (meta->filename == NULL) {
+    printf("[WARNING] Memory allocation failed.\n");
+    fclose(fp);
+    return 0;
+    }
     strcpy(meta->filename, filepath);
     meta->total_terms = 0;
 
     char buffer[DOC_BUFFER_SIZE];
-    const char *delims = " \n\t"; 
+    const char *delims = TOKEN_DELIMITERS;
 
     while (fgets(buffer, DOC_BUFFER_SIZE, fp) != NULL) {
 
@@ -128,6 +143,7 @@ int load_document_collection(
 )
 {
     memset(document_paths, 0, sizeof(document_paths));
+    memset(document_total_terms, 0, sizeof(document_total_terms));
     FILE *fp_list = fopen(filelist_path, "r");
     if (fp_list == NULL) {
         printf("[ERROR] Cannot open file list: %s\n", filelist_path);
@@ -135,14 +151,36 @@ int load_document_collection(
         return 0;
     }
 
-    char path[256];
+    char path[ir_max_path];
     int doc_id = 1; 
     int total = 0;    
 
     while (fgets(path, sizeof(path), fp_list) != NULL) {
         int len = strlen(path);
+
+        if (len > 0 && path[len-1] != '\n' && !feof(fp_list)) {
+            int c = fgetc(fp_list);
+            if (c != '\n' && c != EOF) {
+                while ((c = fgetc(fp_list)) != '\n' && c != EOF) {
+                }
+                printf("[WARNING] File path is too long, skipped.\n");
+                continue;
+            }
+        }
+
         if (len > 0 && path[len-1] == '\n') {
             path[len-1] = '\0';
+            len--;
+        }
+        if (len > 0 && path[len-1] == '\r') {
+            path[len-1] = '\0';
+        }
+        if (path[0] == '\0') {
+            continue;
+        }
+        if (doc_id > ir_max_document) {
+            printf("[WARNING] Maximum document count reached.\n");
+            break;
         }
 
         DocumentMeta meta;
@@ -152,6 +190,7 @@ int load_document_collection(
             total += meta.total_terms;
             if (doc_id <= ir_max_document) {
                 strcpy(document_paths[doc_id], path);
+                document_total_terms[doc_id] = meta.total_terms;
             }
             doc_id++;
             free(meta.filename);
