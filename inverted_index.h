@@ -1,6 +1,6 @@
 #ifndef inverted_index_H
 #define inverted_index_H
-#include "ir_common"
+#include "ir_common.h"
 #define ir_bucket_count 257
 
 struct invertedindex {
@@ -24,14 +24,14 @@ struct termnode {
 void index_init(struct invertedindex *index);
 
 int index_add_token(
-    struct inverteindex *index,
+    struct invertedindex *index,
     const char word[],
-    int document_id;
+    int document_id
 );
 
 const struct posting *index_lookup_postings(
     const  struct invertedindex *index,
-    const char word[];
+    const char word[]
 );
 
 void index_destroy(struct invertedindex *index);

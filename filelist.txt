@@ -1,0 +1,3 @@
+./test_data/doc01.txt
+./test_data/doc02.txt
+./test_data/doc03.txt

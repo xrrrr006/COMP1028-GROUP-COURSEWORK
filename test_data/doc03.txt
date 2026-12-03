@@ -1,0 +1,2 @@
+Computer science is an interesting subject.
+Programming in C requires practice.
